@@ -317,8 +317,6 @@ class PeftTrainer:
     Returns:
       The loss and auxiliary data if has_aux is True, otherwise the loss.
     """
-    inputs = self.gen_model_input_fn(inputs)
-
     grad_fn = nnx.value_and_grad(
         self.loss_fn,
         argnums=nnx.DiffState(0, nnx.LoRAParam) if self._lora_enabled else 0,
@@ -335,7 +333,6 @@ class PeftTrainer:
   def _eval_step(
       self, model: nnx.Module, inputs: Any
   ) -> ArrayLike | Tuple[ArrayLike, Any]:
-    inputs = self.gen_model_input_fn(inputs)
     out = self.eval_loss_fn(model, **inputs)
     if self._has_aux:
       loss, aux = out
@@ -395,7 +392,7 @@ class PeftTrainer:
 
   def _prepare_inputs(self, input_data: Any) -> Any:
     """Override this function for additional input preparation."""
-    return input_data
+    return self.gen_model_input_fn(input_data)
 
   def _post_process_train_step(self, aux: Any) -> None:
     """Override this function for post processing aux data from train step."""
